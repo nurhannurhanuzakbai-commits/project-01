@@ -8,36 +8,42 @@ import {
   SafeAreaView,
   StatusBar,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useRoute } from '@react-navigation/native';
 import { ArrowLeft, ChevronLeft, ChevronRight, Plus, Minus, Wifi, Signal } from 'lucide-react-native';
 
 export default function DateScreen() {
   const navigation = useNavigation<any>();
+  const route = useRoute<any>();
+  const destination = route.params?.destination;
 
-  // Жолаушылар санын басқару күйлері (state)
   const [adults, setAdults] = useState(2);
   const [children, setChildren] = useState(1);
   const [babies, setBabies] = useState(0);
 
-  // Таңдалған күндер
   const [selectedStart, setSelectedStart] = useState(12);
   const [selectedEnd, setSelectedEnd] = useState(16);
 
-  // Күнтізбе күндерінің тізімі
   const days = [
     27, 28, 29, 30, 1, 2, 3,
     4, 5, 6, 7, 8, 9, 10,
     11, 12, 13, 14, 15, 16, 17,
     18, 19, 20, 21, 22, 23, 24,
-    25, 26, 27, 28, 29, 30, 31
+    25, 26, 27, 28, 29, 30, 31,
   ];
+
+  const handleReset = () => {
+    setAdults(1);
+    setChildren(0);
+    setBabies(0);
+    setSelectedStart(11);
+    setSelectedEnd(15);
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar hidden={true} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ (iPhone дизайны) */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -52,7 +58,6 @@ export default function DateScreen() {
           </View>
         </View>
 
-        {/* ЖОҒАРҒЫ ПАНЕЛЬ (Артқа қайту және тақырып) */}
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.backButton}
@@ -62,11 +67,12 @@ export default function DateScreen() {
             <ArrowLeft size={20} color="#1E293B" />
           </TouchableOpacity>
           <View style={styles.headerInfo}>
-            <Text style={styles.headerTitle}>11 - 15 Juni 2023 • 2 Per, 1 Chd</Text>
+            <Text style={styles.headerTitle}>
+              {selectedStart} - {selectedEnd} Juni 2023 • {adults} Per, {children} Chd
+            </Text>
           </View>
         </View>
 
-        {/* АЙДЫ ТАҢДАУ (Juni 2023) */}
         <View style={styles.monthSelector}>
           <Text style={styles.monthText}>Juni 2023</Text>
           <View style={styles.monthArrows}>
@@ -79,22 +85,26 @@ export default function DateScreen() {
           </View>
         </View>
 
-        {/* АПТА КҮНДЕРІ */}
         <View style={styles.weekDaysRow}>
           {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d, index) => (
             <Text key={index} style={styles.weekDayText}>{d}</Text>
           ))}
         </View>
 
-        {/* КҮНТІЗБЕ ТОРЫ (GRID) */}
         <View style={styles.calendarGrid}>
           {days.map((day, index) => {
-            const isSelected = day >= selectedStart && day <= selectedEnd && index >= 4 && index <= 19;
+            const isSelected = day >= selectedStart && day <= selectedEnd && index >= 4 && index <= 20;
             return (
               <TouchableOpacity
                 key={index}
                 style={[styles.dayCell, isSelected && styles.selectedDayCell]}
                 activeOpacity={0.8}
+                onPress={() => {
+                  if (index >= 4 && index <= 20) {
+                    setSelectedStart(day);
+                    setSelectedEnd(Math.min(31, day + 4));
+                  }
+                }}
               >
                 <Text style={[styles.dayText, isSelected && styles.selectedDayText]}>
                   {day}
@@ -104,9 +114,7 @@ export default function DateScreen() {
           })}
         </View>
 
-        {/* ЖОЛАУШЫЛАРДЫ ТАҢДАУ БӨЛІМІ */}
         <View style={styles.counterSection}>
-          {/* Adult */}
           <View style={styles.counterRow}>
             <Text style={styles.counterLabel}>Adult</Text>
             <View style={styles.counterControls}>
@@ -126,7 +134,6 @@ export default function DateScreen() {
             </View>
           </View>
 
-          {/* Children */}
           <View style={styles.counterRow}>
             <Text style={styles.counterLabel}>Children</Text>
             <View style={styles.counterControls}>
@@ -146,7 +153,6 @@ export default function DateScreen() {
             </View>
           </View>
 
-          {/* Kids (Baby) */}
           <View style={styles.counterRow}>
             <Text style={styles.counterLabel}>Kids (Baby)</Text>
             <View style={styles.counterControls}>
@@ -170,17 +176,24 @@ export default function DateScreen() {
         <View style={{ height: 100 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ БАТЫРМАЛАР (Reset және Confirmation) */}
       <View style={styles.footerContainer}>
-        <TouchableOpacity style={styles.resetButton} activeOpacity={0.8}>
+        <TouchableOpacity style={styles.resetButton} activeOpacity={0.8} onPress={handleReset}>
           <Text style={styles.resetButtonText}>Reset</Text>
         </TouchableOpacity>
 
-        {/* PaymentMethod экранына өтетін етіп өзгертілді */}
         <TouchableOpacity
           style={styles.confirmButton}
           activeOpacity={0.85}
-          onPress={() => navigation.navigate('PaymentMethod')}
+          onPress={() =>
+            navigation.navigate('PaymentMethod', {
+              destination,
+              adults,
+              children,
+              babies,
+              selectedStart,
+              selectedEnd,
+            })
+          }
         >
           <Text style={styles.confirmButtonText}>Confirmation</Text>
         </TouchableOpacity>

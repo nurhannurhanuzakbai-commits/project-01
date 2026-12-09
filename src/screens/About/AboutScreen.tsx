@@ -29,7 +29,6 @@ export default function AboutScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -44,7 +43,6 @@ export default function AboutScreen() {
           </View>
         </View>
 
-        {/* АРТҚА ҚАЙТАТЫН БАТЫРМА ЖӘНЕ ЛОГОТИП */}
         <View style={styles.topBarRow}>
           <TouchableOpacity
             style={styles.backButton}
@@ -62,23 +60,20 @@ export default function AboutScreen() {
           </View>
         </View>
 
-        {/* БЕТ ТАҚЫРЫБЫ (Үлкейтілді) */}
         <Text style={styles.headerTitle}>Story Of Our Journey</Text>
 
-        {/* КЕҢЕС БЛОКТАРЫ (Tips) */}
         <View style={styles.tipBox}>
           <Lightbulb size={22} color="#0284C7" style={{ marginTop: 2 }} />
           <Text style={styles.tipText}>
-            <Text style={{ fontWeight: '800', color: '#0369A1' }}>Tips:</Text> Let's want to learn more? <Text style={{ fontWeight: '800', color: '#0369A1' }}>Get Know Airbnb</Text>
+            <Text style={{ fontWeight: '800', color: '#0369A1' }}>Tips:</Text> Let&apos;s want to learn more?{' '}
+            <Text style={{ fontWeight: '800', color: '#0369A1' }}>Get Know Airbnb</Text>
           </Text>
         </View>
 
-        {/* ЖОҒАРҒЫ МӘТІН СИПАТТАМАСЫ (Анық және үлкенірек) */}
         <Text style={styles.paragraph}>
           Content style export device link duplicate select. Pencil stroke through figram auto comment. Opacity rotate shadow star share inspect style. Library device clip stroke through move. Flows vector overflow style invite scrolling background. Style clip select fill select. Edit auto bullet select fill select.
         </Text>
 
-        {/* СУРЕТТЕР ГРИДІ */}
         <View style={styles.imageGrid}>
           <View style={styles.imageRow}>
             <Image
@@ -103,12 +98,10 @@ export default function AboutScreen() {
           </View>
         </View>
 
-        {/* АСТЫНҒЫ МӘТІН СИПАТТАМАСЫ */}
         <Text style={styles.paragraph}>
           Content style export device link duplicate select. Pencil stroke through figram auto comment. Opacity rotate shadow star share inspect style. Library device clip stroke through move. Flows vector overflow style invite scrolling background. Style clip select fill select. Edit auto bullet select fill select.
         </Text>
 
-        {/* COPYRIGHT БӨЛІМІ */}
         <Text style={styles.copyrightText}>
           Copyright © 2023 - Name Of Product
         </Text>
@@ -206,7 +199,7 @@ const styles = StyleSheet.create({
     color: '#38A9D6',
   },
   headerTitle: {
-    fontSize: 28, // Тақырып үлкейтілді
+    fontSize: 28,
     fontWeight: '800',
     color: '#1E293B',
     marginBottom: 16,
@@ -225,12 +218,12 @@ const styles = StyleSheet.create({
   },
   tipText: {
     flex: 1,
-    fontSize: 14, // Кеңес мәтіні үлкейтілді
+    fontSize: 14,
     color: '#0369A1',
     lineHeight: 20,
   },
   paragraph: {
-    fontSize: 14, // Негізгі мәтіндер анық әрі үлкен жазылды
+    fontSize: 14,
     color: '#475569',
     lineHeight: 22,
     marginBottom: 20,

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import {
   View,
   Text,
@@ -22,14 +22,19 @@ import {
 export default function DetailDestinationScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
+  const [liked, setLiked] = useState(true);
 
-  // Тізімнен басылған орынның деректерін қабылдау
   const place = route.params?.destination || {
     name: 'Raja Ampat',
     country: 'Papua, Indonesia',
     rating: '4.9',
+    pricePerDay: 1500,
+    description:
+      'Content style export device link duplicate select. Pencil stroke through figram auto comment. Opacity rotate shadow star share inspect style.',
     image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900',
   };
+
+  const priceValue = place.pricePerDay ?? 1500;
 
   return (
     <SafeAreaView style={styles.container}>
@@ -39,7 +44,6 @@ export default function DetailDestinationScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -54,7 +58,6 @@ export default function DetailDestinationScreen() {
           </View>
         </View>
 
-        {/* БАСТЫ СУРЕТ ЖӘНЕ БАТЫРМАЛАР */}
         <View style={styles.imageHeaderWrapper}>
           <Image source={{ uri: place.image }} style={styles.headerImage} />
 
@@ -67,15 +70,21 @@ export default function DetailDestinationScreen() {
               <ArrowLeft size={20} color="#1E293B" />
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.iconButton} activeOpacity={0.8}>
-              <Heart size={20} color="#EF4444" fill="#EF4444" />
+            <TouchableOpacity
+              style={styles.iconButton}
+              activeOpacity={0.8}
+              onPress={() => setLiked((prev) => !prev)}
+            >
+              <Heart
+                size={20}
+                color="#EF4444"
+                fill={liked ? '#EF4444' : 'transparent'}
+              />
             </TouchableOpacity>
           </View>
         </View>
 
-        {/* АҚ ҚАЛҚЫМАЛЫ КОНТЕНТ БӨЛІМІ */}
         <View style={styles.contentCard}>
-          {/* Рейтинг жұлдыздары */}
           <View style={styles.ratingRow}>
             <View style={styles.starsContainer}>
               {[...Array(5)].map((_, i) => (
@@ -85,7 +94,6 @@ export default function DetailDestinationScreen() {
             <Text style={styles.ratingText}>{place.rating} / 5.0</Text>
           </View>
 
-          {/* Орынның атауы */}
           <Text style={styles.placeTitle}>{place.name}</Text>
 
           <View style={styles.countryRow}>
@@ -93,7 +101,6 @@ export default function DetailDestinationScreen() {
             <Text style={styles.countryText}>{place.country}</Text>
           </View>
 
-          {/* Суреттер торы (Gallery grid) */}
           <View style={styles.imageGrid}>
             <View style={styles.gridRow}>
               <Image
@@ -111,27 +118,27 @@ export default function DetailDestinationScreen() {
             </View>
           </View>
 
-          {/* Толық мәтін сипаттамасы */}
           <Text style={styles.descriptionText}>
-            Content style export device link duplicate select. Pencil stroke through figram auto comment. Opacity rotate shadow star share inspect style. Library device clip stroke through move. Flows vector overflow style invite scrolling background.
+            {place.description ||
+              'Content style export device link duplicate select. Pencil stroke through figram auto comment.'}
           </Text>
         </View>
 
         <View style={{ height: 110 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ БРОНДАУ ПАНЕЛІ */}
       <View style={styles.footerContainer}>
         <View style={styles.priceBox}>
           <Text style={styles.priceLabel}>Price</Text>
-          <Text style={styles.priceValue}>$1.500 <Text style={styles.priceUnit}>/ day</Text></Text>
+          <Text style={styles.priceValue}>
+            ${priceValue} <Text style={styles.priceUnit}>/ day</Text>
+          </Text>
         </View>
 
-        {/* МІНЕ, БҰЛ ЖЕРДЕ Date экранына өтетін етіп өзгерттік */}
         <TouchableOpacity
           style={styles.bookButton}
           activeOpacity={0.85}
-          onPress={() => navigation.navigate('Date')}
+          onPress={() => navigation.navigate('Date', { destination: place })}
         >
           <Text style={styles.bookButtonText}>Book Now</Text>
         </TouchableOpacity>

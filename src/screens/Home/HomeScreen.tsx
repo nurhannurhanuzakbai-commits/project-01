@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   SafeAreaView,
   StatusBar,
@@ -9,9 +9,11 @@ import {
   TouchableOpacity,
   StyleSheet,
   Dimensions,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { travelApi } from '../api/travelApi';
 
 const { width } = Dimensions.get('window');
 
@@ -23,13 +25,14 @@ const FILTERS = [
   'Beach',
 ];
 
-const DESTINATIONS = [
+const FALLBACK_DESTINATIONS = [
   {
     id: '1',
     name: 'Kolsai Lakes',
     country: 'Kazakhstan',
     rating: '4.9',
     category: 'Lakes',
+    pricePerDay: 45,
     image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900',
   },
   {
@@ -38,6 +41,7 @@ const DESTINATIONS = [
     country: 'Indonesia',
     rating: '4.8',
     category: 'Beach',
+    pricePerDay: 80,
     image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?w=900',
   },
   {
@@ -46,6 +50,7 @@ const DESTINATIONS = [
     country: 'Kazakhstan',
     rating: '4.9',
     category: 'National Parks',
+    pricePerDay: 40,
     image: 'https://images.unsplash.com/photo-1474044159687-1ee9f3a51722?w=900',
   },
   {
@@ -54,39 +59,8 @@ const DESTINATIONS = [
     country: 'Maldives',
     rating: '5.0',
     category: 'Beach',
+    pricePerDay: 220,
     image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900',
-  },
-  {
-    id: '5',
-    name: 'Burabay',
-    country: 'Kazakhstan',
-    rating: '4.8',
-    category: 'Lakes',
-    image: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=900',
-  },
-  {
-    id: '6',
-    name: 'Swiss Alps',
-    country: 'Switzerland',
-    rating: '4.9',
-    category: 'National Parks',
-    image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900',
-  },
-  {
-    id: '7',
-    name: 'Santorini',
-    country: 'Greece',
-    rating: '4.8',
-    category: 'Cruise',
-    image: 'https://images.unsplash.com/photo-1533105079780-92b9be482077?w=900',
-  },
-  {
-    id: '8',
-    name: 'Big Almaty Lake',
-    country: 'Kazakhstan',
-    rating: '4.9',
-    category: 'Lakes',
-    image: 'https://images.unsplash.com/photo-1439066615861-d1af74d74000?w=900',
   },
 ];
 
@@ -94,15 +68,40 @@ export default function HomeScreen() {
   const navigation = useNavigation<any>();
 
   const [selectedFilter, setSelectedFilter] = useState('All');
+  const [destinations, setDestinations] = useState<any[]>(FALLBACK_DESTINATIONS);
+  const [loading, setLoading] = useState(false);
   const [favorites, setFavorites] = useState<string[]>([]);
   const [activeTab, setActiveTab] = useState('home');
 
-  const filteredDestinations =
-    selectedFilter === 'All'
-      ? DESTINATIONS
-      : DESTINATIONS.filter(
-          (item) => item.category === selectedFilter
-        );
+  useEffect(() => {
+    let mounted = true;
+    const loadDestinations = async () => {
+      setLoading(true);
+      try {
+        const data = await travelApi.getDestinations(selectedFilter);
+        if (mounted && Array.isArray(data)) {
+          setDestinations(data);
+        }
+      } catch (_err) {
+        if (mounted) {
+          const filteredFallback =
+            selectedFilter === 'All'
+              ? FALLBACK_DESTINATIONS
+              : FALLBACK_DESTINATIONS.filter((d) => d.category === selectedFilter);
+          setDestinations(filteredFallback);
+        }
+      } finally {
+        if (mounted) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadDestinations();
+    return () => {
+      mounted = false;
+    };
+  }, [selectedFilter]);
 
   const toggleFavorite = (id: string) => {
     setFavorites((old) =>
@@ -131,7 +130,6 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ САҒАТ */}
         <View style={styles.statusBar}>
           <Text style={styles.statusTime}>9:41</Text>
 
@@ -142,7 +140,6 @@ export default function HomeScreen() {
           </View>
         </View>
 
-        {/* ОРНАЛАСҚАН ЖЕР */}
         <View style={styles.locationRow}>
           <View>
             <View style={styles.locationLabelRow}>
@@ -170,14 +167,12 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* БАСТЫ ТАҚЫРЫП */}
         <View style={styles.titleContainer}>
           <Text style={styles.mainTitle}>
             Where you go,{'\n'}wonderful places await you
           </Text>
         </View>
 
-        {/* СҮЗГІЛЕР */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -208,11 +203,9 @@ export default function HomeScreen() {
           })}
         </ScrollView>
 
-        {/* САЯХАТ БАҒЫТТАРЫ */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Popular Destinations</Text>
-          
-          {/* See All басылатын етіп өзгертілді */}
+
           <TouchableOpacity
             activeOpacity={0.7}
             onPress={() => navigation.navigate('ListDestination')}
@@ -221,65 +214,73 @@ export default function HomeScreen() {
           </TouchableOpacity>
         </View>
 
-        <View style={styles.destinationsGrid}>
-          {filteredDestinations.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              activeOpacity={0.9}
-              style={styles.destinationCard}
-              onPress={() => openDestination(item)}
-            >
-              <View style={styles.imageContainer}>
-                <Image
-                  source={{ uri: item.image }}
-                  style={styles.destinationImage}
-                />
-
-                <TouchableOpacity
-                  style={styles.favoriteButton}
-                  onPress={() => toggleFavorite(item.id)}
-                >
-                  <Ionicons
-                    name={
-                      favorites.includes(item.id)
-                        ? 'heart'
-                        : 'heart-outline'
-                    }
-                    size={20}
-                    color="#F05B55"
+        {loading ? (
+          <ActivityIndicator size="large" color="#38A9D6" style={{ marginVertical: 30 }} />
+        ) : (
+          <View style={styles.destinationsGrid}>
+            {destinations.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                activeOpacity={0.9}
+                style={styles.destinationCard}
+                onPress={() => openDestination(item)}
+              >
+                <View style={styles.imageContainer}>
+                  <Image
+                    source={{ uri: item.image }}
+                    style={styles.destinationImage}
                   />
-                </TouchableOpacity>
 
-                <View style={styles.ratingBadge}>
-                  <Ionicons name="star" size={12} color="#FFB800" />
-                  <Text style={styles.ratingText}>{item.rating}</Text>
-                </View>
-              </View>
+                  <TouchableOpacity
+                    style={styles.favoriteButton}
+                    onPress={() => toggleFavorite(item.id)}
+                  >
+                    <Ionicons
+                      name={
+                        favorites.includes(item.id)
+                          ? 'heart'
+                          : 'heart-outline'
+                      }
+                      size={20}
+                      color="#F05B55"
+                    />
+                  </TouchableOpacity>
 
-              <View style={styles.cardInfo}>
-                <Text style={styles.destinationName}>{item.name}</Text>
-
-                <View style={styles.cardLocation}>
-                  <Ionicons
-                    name="location-outline"
-                    size={13}
-                    color="#888"
-                  />
-                  <Text style={styles.countryText}>{item.country}</Text>
+                  <View style={styles.ratingBadge}>
+                    <Ionicons name="star" size={12} color="#FFB800" />
+                    <Text style={styles.ratingText}>{item.rating}</Text>
+                  </View>
                 </View>
 
-                <Text style={styles.priceText}>Starting from: 5 $ / day</Text>
-              </View>
-            </TouchableOpacity>
-          ))}
-        </View>
+                <View style={styles.cardInfo}>
+                  <Text style={styles.destinationName}>{item.name}</Text>
 
-        {/* САНАТТАР */}
+                  <View style={styles.cardLocation}>
+                    <Ionicons
+                      name="location-outline"
+                      size={13}
+                      color="#888"
+                    />
+                    <Text style={styles.countryText}>{item.country}</Text>
+                  </View>
+
+                  <Text style={styles.priceText}>
+                    Starting from: {item.pricePerDay ?? 5} $ / day
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
         <View style={styles.categorySection}>
           <Text style={styles.sectionTitle}>Categories</Text>
 
           <View style={styles.categoryRow}>
-            <TouchableOpacity style={styles.categoryCard}>
+            <TouchableOpacity
+              style={styles.categoryCard}
+              onPress={() => setSelectedFilter('Beach')}
+            >
               <Image
                 source={{
                   uri: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400',
@@ -289,7 +290,10 @@ export default function HomeScreen() {
               <Text style={styles.categoryText}>Beaches</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.categoryCard}>
+            <TouchableOpacity
+              style={styles.categoryCard}
+              onPress={() => setSelectedFilter('National Parks')}
+            >
               <Image
                 source={{
                   uri: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400',
@@ -299,7 +303,10 @@ export default function HomeScreen() {
               <Text style={styles.categoryText}>Mountains</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity style={styles.categoryCard}>
+            <TouchableOpacity
+              style={styles.categoryCard}
+              onPress={() => setSelectedFilter('Lakes')}
+            >
               <Image
                 source={{
                   uri: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=400',
@@ -314,7 +321,6 @@ export default function HomeScreen() {
         <View style={{ height: 110 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ ҚАЛҚЫМАЛЫ МӘЗІР */}
       <View style={styles.bottomNavWrapper}>
         <View style={styles.bottomNav}>
           <TouchableOpacity

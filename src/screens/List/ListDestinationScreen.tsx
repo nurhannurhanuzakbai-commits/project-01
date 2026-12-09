@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   Image,
   SafeAreaView,
   StatusBar,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -22,59 +23,65 @@ import {
   ChevronRight,
   MapPin,
 } from 'lucide-react-native';
+import { travelApi } from '../api/travelApi';
 
-const PLACES_DATA = [
+const FALLBACK_PLACES = [
   {
-    id: 1,
+    id: '1',
     name: 'Maldives Islands',
     country: 'Republic of Maldives',
-    category: 'beach',
+    category: 'Beach',
     placesCount: '120 places',
     rating: '4.9',
     image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900',
   },
   {
-    id: 2,
+    id: '2',
     name: 'Swiss Alps',
     country: 'Zermatt, Switzerland',
-    category: 'mountain',
+    category: 'National Parks',
     placesCount: '85 places',
     rating: '4.9',
     image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900',
   },
   {
-    id: 3,
-    name: 'Paris, Eiffel Tower',
-    country: 'France',
-    category: 'city',
-    placesCount: '210 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=900',
-  },
-  {
-    id: 4,
-    name: 'Bali, Nusa Penida',
-    country: 'Indonesia',
-    category: 'beach',
-    placesCount: '150 places',
+    id: '3',
+    name: 'Kolsai Lakes',
+    country: 'Kazakhstan',
+    category: 'Lakes',
+    placesCount: '40 places',
     rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900',
-  },
-  {
-    id: 5,
-    name: 'Mount Fuji',
-    country: 'Japan',
-    category: 'mountain',
-    placesCount: '64 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=900',
+    image: 'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=900',
   },
 ];
 
 export default function ListDestinationScreen() {
   const navigation = useNavigation<any>();
+  const [places, setPlaces] = useState<any[]>(FALLBACK_PLACES);
+  const [loading, setLoading] = useState(false);
 
-  // Орынды басқан кезде Details (деталды бетке) өту функциясы
+  useEffect(() => {
+    let mounted = true;
+    setLoading(true);
+    travelApi
+      .getDestinations('All')
+      .then((data) => {
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setPlaces(data);
+        }
+      })
+      .catch(() => {
+        if (mounted) setPlaces(FALLBACK_PLACES);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
   const openDetails = (place: any) => {
     navigation.navigate('Details', { destination: place });
   };
@@ -87,7 +94,6 @@ export default function ListDestinationScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -102,7 +108,6 @@ export default function ListDestinationScreen() {
           </View>
         </View>
 
-        {/* АРТҚЫ ҚАЙТАТЫН БАТЫРМА */}
         <View style={styles.headerTop}>
           <TouchableOpacity
             style={styles.backButton}
@@ -113,55 +118,56 @@ export default function ListDestinationScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* ТАҚЫРЫП БӨЛІМІ */}
         <View style={styles.titleSection}>
-          <Text style={styles.headerTitle}>Papua, Indonesia</Text>
+          <Text style={styles.headerTitle}>All Destinations</Text>
           <Text style={styles.headerSubtitle}>
-            There are 80 interesting tourist spots
+            There are {places.length} tourist spots available
           </Text>
         </View>
 
-        {/* ТІЗІМ (LIST OF PLACES) */}
-        <View style={styles.listContainer}>
-          {PLACES_DATA.map((item) => (
-            <TouchableOpacity
-              key={item.id}
-              style={styles.placeCard}
-              activeOpacity={0.85}
-              onPress={() => openDetails(item)} // Осы жер арқылы Details бетіне өтеді
-            >
-              <Image source={{ uri: item.image }} style={styles.placeThumb} />
+        {loading ? (
+          <ActivityIndicator size="large" color="#38A9D6" style={{ marginVertical: 30 }} />
+        ) : (
+          <View style={styles.listContainer}>
+            {places.map((item) => (
+              <TouchableOpacity
+                key={item.id}
+                style={styles.placeCard}
+                activeOpacity={0.85}
+                onPress={() => openDetails(item)}
+              >
+                <Image source={{ uri: item.image }} style={styles.placeThumb} />
 
-              <View style={styles.placeInfo}>
-                <View style={styles.ratingRow}>
-                  <Star size={13} color="#F5B942" fill="#F5B942" />
-                  <Text style={styles.ratingText}>
-                    {item.rating}{' '}
-                    <Text style={styles.reviewText}>(30,000)</Text>
+                <View style={styles.placeInfo}>
+                  <View style={styles.ratingRow}>
+                    <Star size={13} color="#F5B942" fill="#F5B942" />
+                    <Text style={styles.ratingText}>
+                      {item.rating}{' '}
+                      <Text style={styles.reviewText}>(30,000)</Text>
+                    </Text>
+                  </View>
+
+                  <Text style={styles.placeName} numberOfLines={1}>
+                    {item.name}
                   </Text>
+
+                  <View style={styles.countryRow}>
+                    <MapPin size={12} color="#94A3B8" />
+                    <Text style={styles.placeDesc} numberOfLines={1}>
+                      {item.country}
+                    </Text>
+                  </View>
                 </View>
 
-                <Text style={styles.placeName} numberOfLines={1}>
-                  {item.name}
-                </Text>
-
-                <View style={styles.countryRow}>
-                  <MapPin size={12} color="#94A3B8" />
-                  <Text style={styles.placeDesc} numberOfLines={1}>
-                    {item.country}
-                  </Text>
-                </View>
-              </View>
-
-              <ChevronRight size={18} color="#CBD5E1" />
-            </TouchableOpacity>
-          ))}
-        </View>
+                <ChevronRight size={18} color="#CBD5E1" />
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
 
         <View style={{ height: 130 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ ҚАЛҚЫМАЛЫ НАВИГАЦИЯ МӘЗІРІ */}
       <View style={styles.bottomBarWrapper}>
         <View style={styles.bottomBar}>
           <TouchableOpacity

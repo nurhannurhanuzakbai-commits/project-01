@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -25,9 +25,32 @@ import {
   Settings,
   Info,
 } from 'lucide-react-native';
+import { travelApi } from '../api/travelApi';
 
 export default function ProfileScreen() {
   const navigation = useNavigation<any>();
+  const [profile, setProfile] = useState({
+    name: 'Bessie Cooper',
+    email: 'bessiecooper@gmail.com',
+    bio: 'Bullet editor invite shadow create effect scrolling community shadow.',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300',
+  });
+
+  useEffect(() => {
+    let mounted = true;
+    travelApi
+      .getProfile()
+      .then((data) => {
+        if (mounted && data && data.name) {
+          setProfile(data);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
 
   return (
     <SafeAreaView style={styles.container}>
@@ -37,7 +60,6 @@ export default function ProfileScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -52,7 +74,6 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* АРТҚЫ ФОН СУРЕТІ */}
         <View style={styles.headerBackground}>
           <Image
             source={{
@@ -62,23 +83,17 @@ export default function ProfileScreen() {
           />
         </View>
 
-        {/* ПРОФИЛЬДІҢ АҚ ҚАЛҚЫМАЛЫ КАРТОЧКАСЫ */}
         <View style={styles.profileCardWrapper}>
           <View style={styles.avatarContainer}>
             <Image
-              source={{
-                uri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=300',
-              }}
+              source={{ uri: profile.avatar }}
               style={styles.avatarImage}
             />
           </View>
 
-          <Text style={styles.profileName}>Bessie Cooper</Text>
-          <Text style={styles.profileEmail}>
-            Bullet editor invite shadow create effect scrolling community shadow.
-          </Text>
+          <Text style={styles.profileName}>{profile.name}</Text>
+          <Text style={styles.profileEmail}>{profile.bio}</Text>
 
-          {/* БАТЫРМАЛАР (Edit Photo / Verification) */}
           <View style={styles.actionButtonsRow}>
             <TouchableOpacity style={styles.outlineButton} activeOpacity={0.8}>
               <Text style={styles.outlineButtonText}>Edit Photo</Text>
@@ -89,22 +104,23 @@ export default function ProfileScreen() {
             </TouchableOpacity>
           </View>
 
-          {/* МӘЗІР ТІЗІМІ */}
           <View style={styles.menuList}>
-            {/* 1. Profile */}
             <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
               <View style={styles.menuIconBox}>
                 <UserCircle size={22} color="#38A9D6" />
               </View>
               <View style={styles.menuTextBox}>
                 <Text style={styles.menuTitle}>Profile</Text>
-                <Text style={styles.menuSubtitle}>Short Description Of Menu</Text>
+                <Text style={styles.menuSubtitle}>{profile.email}</Text>
               </View>
               <ChevronRight size={20} color="#94A3B8" />
             </TouchableOpacity>
 
-            {/* 2. Payment & Method */}
-            <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
+            <TouchableOpacity
+              style={styles.menuItem}
+              activeOpacity={0.7}
+              onPress={() => navigation.navigate('PaymentMethod')}
+            >
               <View style={styles.menuIconBox}>
                 <CreditCard size={22} color="#38A9D6" />
               </View>
@@ -115,7 +131,6 @@ export default function ProfileScreen() {
               <ChevronRight size={20} color="#94A3B8" />
             </TouchableOpacity>
 
-            {/* 3. Language */}
             <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
               <View style={styles.menuIconBox}>
                 <Globe size={22} color="#38A9D6" />
@@ -127,7 +142,6 @@ export default function ProfileScreen() {
               <ChevronRight size={20} color="#94A3B8" />
             </TouchableOpacity>
 
-            {/* 4. Privacy & Security */}
             <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
               <View style={styles.menuIconBox}>
                 <ShieldCheck size={22} color="#38A9D6" />
@@ -139,7 +153,6 @@ export default function ProfileScreen() {
               <ChevronRight size={20} color="#94A3B8" />
             </TouchableOpacity>
 
-            {/* 5. Advanced Setting */}
             <TouchableOpacity style={styles.menuItem} activeOpacity={0.7}>
               <View style={styles.menuIconBox}>
                 <Settings size={22} color="#38A9D6" />
@@ -151,7 +164,6 @@ export default function ProfileScreen() {
               <ChevronRight size={20} color="#94A3B8" />
             </TouchableOpacity>
 
-            {/* 6. ABOUT APP (ЖЕКЕ ЖЕКЕ БӨЛЕК ТҮЙМЕ РЕТІНДЕ ҚОСЫЛДЫ) */}
             <TouchableOpacity
               style={[styles.menuItem, { borderBottomWidth: 0 }]}
               activeOpacity={0.7}
@@ -172,7 +184,6 @@ export default function ProfileScreen() {
         <View style={{ height: 140 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ ҚАЛҚЫМАЛЫ НАВИГАЦИЯ МӘЗІРІ */}
       <View style={styles.bottomBarWrapper}>
         <View style={styles.bottomBar}>
           <TouchableOpacity

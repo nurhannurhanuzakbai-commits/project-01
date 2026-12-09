@@ -1,7 +1,16 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TouchableOpacity, SafeAreaView, ActivityIndicator, StatusBar } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  SafeAreaView,
+  ActivityIndicator,
+  StatusBar,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { Ionicons } from '@expo/vector-icons';
+import { travelApi } from '../api/travelApi';
 
 export default function OTPScreen() {
   const navigation = useNavigation<any>();
@@ -37,39 +46,42 @@ export default function OTPScreen() {
 
     setLoading(true);
     try {
-      const response = await fetch('https://typicode.com', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ otp: fullCode }),
-      });
-
-      if (response.ok) {
-        // Код дұрыс болғанда қазақша Favorite (Таңдаулы) бетіне өтеді
-        navigation.navigate('Favorite' as never);
-      } else {
-        // Сервер қате берсе де тест үшін Favorite бетіне бағыттау
-        navigation.navigate('Favorite' as never);
-      }
+      await travelApi.verifyOtp(fullCode);
+      navigation.navigate('Favorite');
     } catch (error) {
-      // Интернет немесе сервер болмаса да Favorite бетіне өтуі үшін:
-      navigation.navigate('Favorite' as never);
+      alert('Кодты тексеру қатесі');
     } finally {
       setLoading(false);
     }
   };
 
   const keypadData = [
-    [{ num: '1', sub: '' }, { num: '2', sub: 'ABC' }, { num: '3', sub: 'DEF' }],
-    [{ num: '4', sub: 'GHI' }, { num: '5', sub: 'JKL' }, { num: '6', sub: 'MNO' }],
-    [{ num: '7', sub: 'PQRS' }, { num: '8', sub: 'TUV' }, { num: '9', sub: 'WXYZ' }],
-    [{ num: '', sub: '' }, { num: '0', sub: '' }, { num: '⌫', sub: '' }],
+    [
+      { num: '1', sub: '' },
+      { num: '2', sub: 'ABC' },
+      { num: '3', sub: 'DEF' },
+    ],
+    [
+      { num: '4', sub: 'GHI' },
+      { num: '5', sub: 'JKL' },
+      { num: '6', sub: 'MNO' },
+    ],
+    [
+      { num: '7', sub: 'PQRS' },
+      { num: '8', sub: 'TUV' },
+      { num: '9', sub: 'WXYZ' },
+    ],
+    [
+      { num: '', sub: '' },
+      { num: '0', sub: '' },
+      { num: '⌫', sub: '' },
+    ],
   ];
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {/* Жоғарғы бөлім: Статус-бар мен стрелка бірге тұрады */}
       <View>
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
@@ -86,7 +98,7 @@ export default function OTPScreen() {
               if (navigation.canGoBack()) {
                 navigation.goBack();
               } else {
-                navigation.navigate('Register' as never);
+                navigation.navigate('Register');
               }
             }}
             style={styles.backButton}
@@ -96,7 +108,6 @@ export default function OTPScreen() {
         </View>
       </View>
 
-      {/* Орталық растау бөлімі */}
       <View style={styles.centerSection}>
         <Text style={styles.title}>Verification Account</Text>
         <Text style={styles.subtitle}>
@@ -104,7 +115,6 @@ export default function OTPScreen() {
           select fill select <Text style={styles.emailBold}>bessiecooper@gmail.com</Text>
         </Text>
 
-        {/* 4 ұяшықты OTP өрісі */}
         <View style={styles.otpRow}>
           {code.map((digit, idx) => (
             <View key={idx} style={styles.otpBox}>
@@ -122,11 +132,10 @@ export default function OTPScreen() {
         </TouchableOpacity>
 
         <Text style={styles.resendText}>
-          I don't have code? <Text style={styles.resendBold}>Resend Code</Text>
+          I don&apos;t have code? <Text style={styles.resendBold}>Resend Code</Text>
         </Text>
       </View>
 
-      {/* Төменгі сандық пернетақта */}
       <View style={styles.keypad}>
         {keypadData.map((row, rIndex) => (
           <View key={rIndex} style={styles.keyRow}>

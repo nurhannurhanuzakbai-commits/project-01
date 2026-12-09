@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -26,96 +26,13 @@ import {
   X,
   Star,
 } from 'lucide-react-native';
+import { travelApi } from '../../api/travelApi';
 
 const CATEGORIES = [
-  { id: 'all', name: 'All', icon: Compass },
-  { id: 'beach', name: 'Beach', icon: Palmtree },
-  { id: 'mountain', name: 'Mountains', icon: Mountain },
-  { id: 'city', name: 'Cities', icon: Building2 },
-];
-
-const PLACES_DATA = [
-  {
-    id: 1,
-    name: 'Maldives Islands',
-    country: 'Republic of Maldives',
-    category: 'beach',
-    placesCount: '120 places',
-    rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1514282401047-d79a71a590e8?w=900',
-  },
-  {
-    id: 2,
-    name: 'Swiss Alps',
-    country: 'Zermatt, Switzerland',
-    category: 'mountain',
-    placesCount: '85 places',
-    rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1531366936337-7c912a4589a7?w=900',
-  },
-  {
-    id: 3,
-    name: 'Paris, Eiffel Tower',
-    country: 'France',
-    category: 'city',
-    placesCount: '210 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?w=900',
-  },
-  {
-    id: 4,
-    name: 'Bali, Nusa Penida',
-    country: 'Indonesia',
-    category: 'beach',
-    placesCount: '150 places',
-    rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1537996194471-e657df975ab4?w=900',
-  },
-  {
-    id: 5,
-    name: 'Mount Fuji',
-    country: 'Japan',
-    category: 'mountain',
-    placesCount: '64 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?w=900',
-  },
-  {
-    id: 6,
-    name: 'Dubai Marina',
-    country: 'United Arab Emirates',
-    category: 'city',
-    placesCount: '190 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?w=900',
-  },
-  {
-    id: 7,
-    name: 'Antalya Coast',
-    country: 'Turkey',
-    category: 'beach',
-    placesCount: '175 places',
-    rating: '4.7',
-    image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=900',
-  },
-  {
-    id: 8,
-    name: 'Cappadocia',
-    country: 'Nevsehir, Turkey',
-    category: 'mountain',
-    placesCount: '95 places',
-    rating: '4.9',
-    image: 'https://images.unsplash.com/photo-1500534623283-312aade485b7?w=900',
-  },
-  {
-    id: 9,
-    name: 'Rome, Colosseum',
-    country: 'Italy',
-    category: 'city',
-    placesCount: '180 places',
-    rating: '4.8',
-    image: 'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=900',
-  },
+  { id: 'all', name: 'All', apiCategory: 'All', icon: Compass },
+  { id: 'beach', name: 'Beach', apiCategory: 'Beach', icon: Palmtree },
+  { id: 'mountain', name: 'Mountains', apiCategory: 'National Parks', icon: Mountain },
+  { id: 'city', name: 'Cities', apiCategory: 'Cruise', icon: Building2 },
 ];
 
 export default function SearchScreen() {
@@ -123,27 +40,31 @@ export default function SearchScreen() {
 
   const [searchText, setSearchText] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
+  const [places, setPlaces] = useState<any[]>([]);
 
-  const filteredPlaces = useMemo(() => {
-    return PLACES_DATA.filter((item) => {
-      const matchesCategory =
-        selectedCategory === 'all' ||
-        item.category === selectedCategory;
+  useEffect(() => {
+    let mounted = true;
+    const catObj = CATEGORIES.find((c) => c.id === selectedCategory);
+    const categoryParam = catObj ? catObj.apiCategory : 'All';
 
-      const search = searchText.trim().toLowerCase();
+    travelApi
+      .getDestinations(categoryParam, searchText.trim() || undefined)
+      .then((data) => {
+        if (mounted && Array.isArray(data)) {
+          setPlaces(data);
+        }
+      })
+      .catch(() => {
+        if (mounted) setPlaces([]);
+      });
 
-      const matchesSearch =
-        item.name.toLowerCase().includes(search) ||
-        item.country.toLowerCase().includes(search);
-
-      return matchesCategory && matchesSearch;
-    });
+    return () => {
+      mounted = false;
+    };
   }, [searchText, selectedCategory]);
 
-  const openPlace = (place: (typeof PLACES_DATA)[number]) => {
-    navigation.navigate('Details', {
-      destination: place,
-    });
+  const openPlace = (place: any) => {
+    navigation.navigate('Details', { destination: place });
   };
 
   return (
@@ -154,7 +75,6 @@ export default function SearchScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ (iPhone стиль: аса қалың сигнал/вайфай және кішірейтілген батарея) */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
 
@@ -170,7 +90,6 @@ export default function SearchScreen() {
           </View>
         </View>
 
-        {/* БЕТ ТАҚЫРЫБЫ */}
         <View style={styles.header}>
           <Text style={styles.headerTitle}>Explore Places</Text>
           <Text style={styles.headerSubtitle}>
@@ -178,7 +97,6 @@ export default function SearchScreen() {
           </Text>
         </View>
 
-        {/* ІЗДЕУ ЖОЛАҒЫ */}
         <View style={styles.searchBox}>
           <Search size={22} color="#64717B" />
 
@@ -198,7 +116,6 @@ export default function SearchScreen() {
           )}
         </View>
 
-        {/* САНАТТАР */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Categories</Text>
         </View>
@@ -241,21 +158,19 @@ export default function SearchScreen() {
           })}
         </View>
 
-        {/* НӘТИЖЕЛЕР */}
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>
             Recommended Places
           </Text>
 
           <Text style={styles.resultCount}>
-            {filteredPlaces.length} places
+            {places.length} places
           </Text>
         </View>
 
-        {/* ОРЫНДАР ТІЗІМІ */}
         <View style={styles.listContainer}>
-          {filteredPlaces.length > 0 ? (
-            filteredPlaces.map((place) => (
+          {places.length > 0 ? (
+            places.map((place) => (
               <TouchableOpacity
                 key={place.id}
                 style={styles.placeRow}
@@ -269,39 +184,27 @@ export default function SearchScreen() {
                 />
 
                 <View style={styles.placeTextBox}>
-                  <Text
-                    style={styles.placeTitle}
-                    numberOfLines={2}
-                  >
+                  <Text style={styles.placeTitle} numberOfLines={2}>
                     {place.name}
                   </Text>
 
                   <View style={styles.countryRow}>
                     <MapPin size={13} color="#8B969E" />
-                    <Text
-                      style={styles.placeSubtitle}
-                      numberOfLines={1}
-                    >
+                    <Text style={styles.placeSubtitle} numberOfLines={1}>
                       {place.country}
                     </Text>
                   </View>
 
                   <View style={styles.ratingRow}>
-                    <Star
-                      size={13}
-                      color="#F5B942"
-                      fill="#F5B942"
-                    />
-                    <Text style={styles.ratingText}>
-                      {place.rating}
-                    </Text>
+                    <Star size={13} color="#F5B942" fill="#F5B942" />
+                    <Text style={styles.ratingText}>{place.rating}</Text>
                   </View>
                 </View>
 
                 <View style={styles.placeBadge}>
                   <MapPin size={14} color="#38A9D6" />
                   <Text style={styles.placeBadgeText}>
-                    {place.placesCount}
+                    {place.placesCount ?? '20 places'}
                   </Text>
                 </View>
               </TouchableOpacity>
@@ -336,7 +239,6 @@ export default function SearchScreen() {
         <View style={{ height: 115 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ ҚАЛҚЫМАЛЫ МӘЗІР */}
       <View style={styles.bottomBarWrapper}>
         <View style={styles.bottomBar}>
           <TouchableOpacity
@@ -380,13 +282,10 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-
   scrollContent: {
     paddingHorizontal: 20,
     paddingTop: 5,
   },
-
-  // ЖОҒАРҒЫ СТАТУС ПАНЕЛІ
   statusBar: {
     height: 38,
     flexDirection: 'row',
@@ -395,20 +294,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     marginBottom: 22,
   },
-
   timeText: {
     fontSize: 15,
     fontWeight: '800',
     color: '#000000',
   },
-
   statusIcons: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 7,
   },
-
-  // Кішірейтілген iPhone батарея дизайны
   batteryContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -435,24 +330,20 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: 1,
     marginLeft: 0.5,
   },
-
   header: {
     marginBottom: 22,
   },
-
   headerTitle: {
     fontSize: 29,
     fontWeight: '800',
     color: '#292929',
     letterSpacing: -0.5,
   },
-
   headerSubtitle: {
     fontSize: 15,
     color: '#858D93',
     marginTop: 7,
   },
-
   searchBox: {
     height: 54,
     flexDirection: 'row',
@@ -465,39 +356,33 @@ const styles = StyleSheet.create({
     borderColor: '#EDF0F2',
     gap: 11,
   },
-
   searchInput: {
     flex: 1,
     height: '100%',
     fontSize: 15,
     color: '#252D33',
   },
-
   sectionHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     marginBottom: 16,
   },
-
   sectionTitle: {
     fontSize: 21,
     fontWeight: '800',
     color: '#292929',
   },
-
   categoriesContainer: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     marginBottom: 28,
   },
-
   categoryItem: {
     alignItems: 'center',
     gap: 8,
     width: '24%',
   },
-
   categoryIconCircle: {
     width: 57,
     height: 57,
@@ -506,32 +391,26 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-
   categoryIconCircleActive: {
     backgroundColor: '#354653',
   },
-
   categoryText: {
     fontSize: 12,
     color: '#747E85',
     fontWeight: '600',
   },
-
   categoryTextActive: {
     color: '#29343B',
     fontWeight: '800',
   },
-
   resultCount: {
     fontSize: 13,
     color: '#89939A',
     fontWeight: '600',
   },
-
   listContainer: {
     marginTop: 0,
   },
-
   placeRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -540,84 +419,71 @@ const styles = StyleSheet.create({
     borderBottomColor: '#F0F2F3',
     gap: 12,
   },
-
   placeThumb: {
     width: 82,
     height: 82,
     borderRadius: 15,
     backgroundColor: '#E5E9EC',
   },
-
   placeTextBox: {
     flex: 1,
     justifyContent: 'center',
   },
-
   placeTitle: {
     fontSize: 15,
     fontWeight: '800',
     color: '#293238',
     lineHeight: 20,
   },
-
   countryRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     marginTop: 5,
   },
-
   placeSubtitle: {
     flex: 1,
     fontSize: 12,
     color: '#929BA1',
   },
-
   ratingRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
     marginTop: 6,
   },
-
   ratingText: {
     fontSize: 12,
     fontWeight: '700',
     color: '#626D74',
   },
-
   placeBadge: {
     alignItems: 'center',
     gap: 4,
     paddingLeft: 2,
   },
-
   placeBadgeText: {
     fontSize: 10,
     color: '#68747C',
     fontWeight: '600',
   },
-
   emptyState: {
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 55,
   },
-
   emptyTitle: {
     fontSize: 18,
     fontWeight: '800',
     color: '#354653',
     marginTop: 15,
   },
-
   emptySubtitle: {
     fontSize: 13,
     color: '#929BA1',
     marginTop: 7,
     textAlign: 'center',
   },
-
   resetButton: {
     backgroundColor: '#354653',
     paddingHorizontal: 20,
@@ -625,13 +491,11 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     marginTop: 18,
   },
-
   resetButtonText: {
     color: '#FFFFFF',
     fontWeight: '700',
     fontSize: 13,
   },
-
   bottomBarWrapper: {
     position: 'absolute',
     bottom: 13,
@@ -639,7 +503,6 @@ const styles = StyleSheet.create({
     right: 0,
     alignItems: 'center',
   },
-
   bottomBar: {
     width: '88%',
     height: 76,
@@ -655,20 +518,17 @@ const styles = StyleSheet.create({
     shadowRadius: 12,
     shadowOffset: { width: 0, height: 5 },
   },
-
   navItem: {
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 5,
   },
-
   navLabel: {
     fontSize: 10,
     color: '#AEB8C0',
     fontWeight: '500',
   },
-
   navLabelActive: {
     color: '#FFFFFF',
     fontWeight: '700',

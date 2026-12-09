@@ -1,4 +1,3 @@
-
 import React, { useState } from 'react';
 import {
   StyleSheet,
@@ -48,29 +47,23 @@ export default function FavoriteScreen() {
   ]);
 
   const toggleCategory = (name: string) => {
-    setSelectedCategories(prev =>
-      prev.includes(name)
-        ? prev.filter(item => item !== name)
-        : [...prev, name]
+    setSelectedCategories((prev) =>
+      prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]
     );
   };
 
   const toggleCountry = (name: string) => {
-    setSelectedCountries(prev =>
-      prev.includes(name)
-        ? prev.filter(item => item !== name)
-        : [...prev, name]
+    setSelectedCountries((prev) =>
+      prev.includes(name) ? prev.filter((item) => item !== name) : [...prev, name]
     );
   };
 
-  const totalSelectedCount =
-    selectedCategories.length + selectedCountries.length;
+  const totalSelectedCount = selectedCategories.length + selectedCountries.length;
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar barStyle="dark-content" />
 
-      {/* Status Bar */}
       <View style={styles.statusBarCustom}>
         <Text style={styles.timeText}>9:41</Text>
 
@@ -99,8 +92,6 @@ export default function FavoriteScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-
-        {/* Header Section */}
         <View style={styles.headerContainer}>
           <Text style={styles.title}>
             Choose Your Favorite Topics
@@ -115,14 +106,13 @@ export default function FavoriteScreen() {
           </Text>
         </View>
 
-        {/* Categories Section */}
         <View style={styles.sectionContainer}>
           <Text style={styles.sectionTitle}>
             Categories
           </Text>
 
           <View style={styles.chipsContainer}>
-            {CATEGORIES.map(cat => {
+            {CATEGORIES.map((cat) => {
               const isSelected = selectedCategories.includes(cat.name);
 
               return (
@@ -149,14 +139,13 @@ export default function FavoriteScreen() {
           </View>
         </View>
 
-        {/* Countries and Regions Section */}
         <View style={styles.sectionContainer}>
           <Text style={styles.sectionTitle}>
             Countries and Regions
           </Text>
 
           <View style={styles.chipsContainer}>
-            {COUNTRIES.map(country => {
+            {COUNTRIES.map((country) => {
               const isSelected = selectedCountries.includes(country.name);
 
               return (
@@ -183,11 +172,10 @@ export default function FavoriteScreen() {
           </View>
         </View>
 
-        {/* Bottom Buttons */}
         <View style={styles.buttonContainer}>
           <TouchableOpacity
             style={styles.primaryButton}
-            onPress={() => navigation.navigate('Home' as never)}
+            onPress={() => navigation.navigate('Home')}
             activeOpacity={0.85}
           >
             <Text style={styles.primaryButtonText}>
@@ -202,7 +190,7 @@ export default function FavoriteScreen() {
 
           <TouchableOpacity
             style={styles.skipButton}
-            onPress={() => navigation.navigate('Home' as never)}
+            onPress={() => navigation.navigate('Home')}
             activeOpacity={0.7}
           >
             <Text style={styles.skipButtonText}>
@@ -210,7 +198,6 @@ export default function FavoriteScreen() {
             </Text>
           </TouchableOpacity>
         </View>
-
       </ScrollView>
     </SafeAreaView>
   );
@@ -221,8 +208,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: '#FFFFFF',
   },
-
-  // Status Bar
   statusBarCustom: {
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -231,35 +216,27 @@ const styles = StyleSheet.create({
     paddingTop: 12,
     paddingBottom: 4,
   },
-
   timeText: {
     fontSize: 14,
     fontWeight: '800',
     color: '#000000',
   },
-
   statusIcons: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-
   iconSpace: {
     marginRight: 6,
   },
-
-  // Scroll Content
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: 24,
     paddingTop: 40,
     paddingBottom: 30,
   },
-
-  // Header
   headerContainer: {
     marginBottom: 42,
   },
-
   title: {
     fontSize: 25,
     fontWeight: '900',
@@ -267,37 +244,29 @@ const styles = StyleSheet.create({
     marginBottom: 12,
     lineHeight: 32,
   },
-
   subtitle: {
     fontSize: 13,
     color: '#7C7C7C',
     lineHeight: 20,
   },
-
   highlightText: {
     color: '#549EE7',
     fontWeight: '700',
   },
-
-  // Sections
   sectionContainer: {
     marginBottom: 38,
   },
-
   sectionTitle: {
     fontSize: 17,
     fontWeight: '700',
     color: '#000000',
     marginBottom: 18,
   },
-
-  // Chips
   chipsContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 12,
   },
-
   chip: {
     paddingHorizontal: 16,
     paddingVertical: 13,
@@ -306,30 +275,24 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#E2E8F0',
   },
-
   chipActive: {
     backgroundColor: '#1E293B',
     borderColor: '#1E293B',
   },
-
   chipText: {
     fontSize: 12,
     fontWeight: '500',
     color: '#334155',
   },
-
   chipTextActive: {
     color: '#FFFFFF',
     fontWeight: '600',
   },
-
-  // Bottom Buttons
   buttonContainer: {
     marginTop: 'auto',
     paddingTop: 15,
     gap: 16,
   },
-
   primaryButton: {
     backgroundColor: '#549EE7',
     borderRadius: 14,
@@ -339,7 +302,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
-
     shadowColor: '#549EE7',
     shadowOffset: {
       width: 0,
@@ -349,18 +311,15 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-
   primaryButtonText: {
     color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '700',
   },
-
   skipButton: {
     alignItems: 'center',
     paddingVertical: 12,
   },
-
   skipButtonText: {
     color: '#7C7C7C',
     fontSize: 13,

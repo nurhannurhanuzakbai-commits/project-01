@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -19,35 +19,60 @@ import {
   Phone,
   Video,
 } from 'lucide-react-native';
+import { travelApi } from '../api/travelApi';
+
+const DEFAULT_MESSAGES = [
+  { id: 1, text: 'Hello! How can I help you with your trip booking?', sender: 'other', time: '09:40' },
+  { id: 2, text: 'I want to know more details about Raja Ampat tour.', sender: 'user', time: '09:41' },
+  { id: 3, text: 'Of course! It includes 5 days, full accommodation and island tour guides.', sender: 'other', time: '09:42' },
+];
 
 export default function MessageScreen() {
   const navigation = useNavigation<any>();
-  const [messages, setMessages] = useState([
-    { id: 1, text: 'Hello! How can I help you with your trip booking?', sender: 'other', time: '09:40' },
-    { id: 2, text: 'I want to know more details about Raja Ampat tour.', sender: 'user', time: '09:41' },
-    { id: 3, text: 'Of course! It includes 5 days, full accommodation and island tour guides.', sender: 'other', time: '09:42' },
-  ]);
+  const [messages, setMessages] = useState<any[]>(DEFAULT_MESSAGES);
   const [inputText, setInputText] = useState('');
 
-  const sendMessage = () => {
-    if (inputText.trim() === '') return;
-    setMessages([
-      ...messages,
-      {
-        id: Date.now(),
-        text: inputText,
-        sender: 'user',
-        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      },
-    ]);
+  useEffect(() => {
+    let mounted = true;
+    travelApi
+      .getMessages()
+      .then((data) => {
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setMessages(data);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const sendMessage = async () => {
+    const trimmed = inputText.trim();
+    if (!trimmed) return;
+
     setInputText('');
+    try {
+      const saved = await travelApi.sendMessage(trimmed);
+      setMessages((prev) => [...prev, saved]);
+    } catch (_err) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: Date.now(),
+          text: trimmed,
+          sender: 'user',
+          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        },
+      ]);
+    }
   };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar hidden={true} />
 
-      {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ (iPhone стилі) */}
       <View style={styles.statusBar}>
         <Text style={styles.timeText}>9:41</Text>
         <View style={styles.statusIcons}>
@@ -62,7 +87,6 @@ export default function MessageScreen() {
         </View>
       </View>
 
-      {/* ЧАТТЫҢ ЖОҒАРҒЫ ПАНЕЛІ (Артқа қайту және гид/қолдау қызметі мәліметі) */}
       <View style={styles.headerRow}>
         <TouchableOpacity
           style={styles.backButton}
@@ -93,7 +117,6 @@ export default function MessageScreen() {
         </View>
       </View>
 
-      {/* ЧАТ ХАБАРЛАМАЛАРЫ (Астыға қарай созылатын тізім) */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.chatScrollContent}
@@ -136,7 +159,6 @@ export default function MessageScreen() {
         })}
       </ScrollView>
 
-      {/* ХАБАРЛАМА ЖАЗАТЫН ТӨМЕНГІ ИНПУТ ПАНЕЛІ */}
       <View style={styles.inputContainer}>
         <TextInput
           style={styles.input}

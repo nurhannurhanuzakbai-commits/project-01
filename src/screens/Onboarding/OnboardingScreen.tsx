@@ -1,5 +1,5 @@
 import React from 'react';
-import { StyleSheet, ImageBackground, TouchableOpacity } from 'react-native';
+import { StyleSheet, ImageBackground, TouchableOpacity, StatusBar } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 export default function OnboardingScreen() {
@@ -11,10 +11,11 @@ export default function OnboardingScreen() {
       style={styles.container}
       onPress={() => navigation.navigate('Register')}
     >
+      <StatusBar hidden={true} />
       <ImageBackground
         source={require('../../../assets/onboard.png')}
         style={styles.backgroundImage}
-        resizeMode="stretch"
+        resizeMode="cover"
       />
     </TouchableOpacity>
   );

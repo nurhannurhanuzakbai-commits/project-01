@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   View,
   Text,
@@ -19,55 +19,57 @@ import {
   Signal,
   CheckCircle2,
 } from 'lucide-react-native';
+import { travelApi } from '../api/travelApi';
 
-const NOTIFICATIONS_DATA = [
+const DEFAULT_NOTIFICATIONS = [
   {
     id: 1,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
+    title: 'Booking Confirmed',
+    description: 'Your trip reservation has been successfully registered.',
+    date: 'December 2, 2026',
+    type: 'notification',
   },
   {
     id: 2,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
+    title: 'New Destinations Added',
+    description: 'Explore Kolsai Lakes and Charyn Canyon special packages.',
+    date: 'December 2, 2026',
+    type: 'notification',
   },
   {
     id: 3,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
-  },
-  {
-    id: 4,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
-  },
-  {
-    id: 5,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
-  },
-  {
-    id: 6,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
-  },
-  {
-    id: 7,
-    title: 'Component asset rectangle hand export',
-    description: 'Horizontal flows duplicate mask select.',
-    date: 'June 10, 2026',
+    title: 'Payment Successful',
+    description: 'Receipt saved in your profile payment history.',
+    date: 'December 2, 2026',
+    type: 'activity',
   },
 ];
 
 export default function NotificationScreen() {
   const navigation = useNavigation<any>();
-  const [activeTab, setActiveTab] = useState('notification');
+  const [activeTab, setActiveTab] = useState<'notification' | 'activity'>('notification');
+  const [items, setItems] = useState<any[]>(DEFAULT_NOTIFICATIONS);
+
+  useEffect(() => {
+    let mounted = true;
+    travelApi
+      .getNotifications()
+      .then((data) => {
+        if (mounted && Array.isArray(data) && data.length > 0) {
+          setItems(data);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const visibleItems =
+    activeTab === 'notification'
+      ? items
+      : items.filter((item) => item.type === 'activity');
 
   return (
     <SafeAreaView style={styles.container}>
@@ -77,7 +79,6 @@ export default function NotificationScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ (iPhone стилі) */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -92,12 +93,11 @@ export default function NotificationScreen() {
           </View>
         </View>
 
-        {/* ЖОҒАРҒЫ БӨЛІК: ТАҚЫРЫП ЖӘНЕ ПРОФИЛЬ СУРЕТІ */}
         <View style={styles.headerRow}>
           <View>
             <Text style={styles.headerTitle}>Notification</Text>
             <Text style={styles.headerSubtitle}>
-              You'll always get the latest news
+              You&apos;ll always get the latest news
             </Text>
           </View>
 
@@ -114,7 +114,6 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* ҚОС ҚАБАТТЫ БАТЫРМА (Notification / Activity) */}
         <View style={styles.tabContainer}>
           <TouchableOpacity
             style={[
@@ -151,9 +150,8 @@ export default function NotificationScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* ХАБАРЛАМАЛАР ТІЗІМІ (Басылғанда Message экранына өтеді) */}
         <View style={styles.listContainer}>
-          {NOTIFICATIONS_DATA.map((item) => (
+          {visibleItems.map((item) => (
             <TouchableOpacity
               key={item.id}
               style={styles.notificationItem}
@@ -180,7 +178,6 @@ export default function NotificationScreen() {
         <View style={{ height: 130 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ ҚАЛҚЫМАЛЫ МӘЗІР */}
       <View style={styles.bottomBarWrapper}>
         <View style={styles.bottomBar}>
           <TouchableOpacity

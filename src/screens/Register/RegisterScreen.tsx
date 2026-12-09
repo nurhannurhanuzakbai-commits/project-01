@@ -1,7 +1,17 @@
 import React, { useState } from 'react';
-import { StyleSheet, Text, View, TextInput, TouchableOpacity, SafeAreaView, ActivityIndicator, StatusBar } from 'react-native';
+import {
+  StyleSheet,
+  Text,
+  View,
+  TextInput,
+  TouchableOpacity,
+  SafeAreaView,
+  ActivityIndicator,
+  StatusBar,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { FontAwesome, Ionicons } from '@expo/vector-icons';
+import { travelApi } from '../api/travelApi';
 
 export default function RegisterScreen() {
   const navigation = useNavigation<any>();
@@ -18,12 +28,14 @@ export default function RegisterScreen() {
     }
 
     setLoading(true);
-    
-    setTimeout(() => {
+    try {
+      await travelApi.registerUser({ fullName, email, password });
+      navigation.navigate('OTP', { email });
+    } catch (error) {
+      alert('Серверге қосылу қатесі');
+    } finally {
       setLoading(false);
-      // МІНДЕТТІ ТҮРДЕ алдымен OTP (код енгізу) бетіне бағыттау:
-      navigation.navigate('OTP' as never, { email: email } as never);
-    }, 800);
+    }
   };
 
   return (
@@ -39,21 +51,19 @@ export default function RegisterScreen() {
         </View>
       </View>
 
-      {/* Артқа қайту батырмасы */}
       <View style={styles.topNav}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
           <Ionicons name="arrow-back" size={24} color="#000000" />
         </TouchableOpacity>
       </View>
 
-      {/* Негізгі бөлім */}
       <View style={styles.centerContent}>
         <View style={styles.logoContainer}>
           <FontAwesome name="send" size={18} color="#549EE7" style={styles.planeIcon} />
           <Text style={styles.logoText}>Travel Go</Text>
         </View>
 
-        <Text style={styles.title}>Let's Join With Us to{'\n'}Around the World</Text>
+        <Text style={styles.title}>Let&apos;s Join With Us to{'\n'}Around the World</Text>
         <Text style={styles.subtitle}>
           Style clip effect union underline. Editor auto bullet{'\n'}
           select fill select create draft. Pen list effect bullet{'\n'}
@@ -109,7 +119,7 @@ export default function RegisterScreen() {
             )}
           </TouchableOpacity>
 
-          <TouchableOpacity onPress={() => navigation.navigate('Login' as never)} style={styles.loginLink}>
+          <TouchableOpacity onPress={() => navigation.navigate('Login')} style={styles.loginLink}>
             <Text style={styles.loginLinkText}>
               Already have an account? <Text style={styles.linkBold}>Login</Text>
             </Text>
@@ -117,7 +127,6 @@ export default function RegisterScreen() {
         </View>
       </View>
 
-      {/* Төменгі ережелер мәтіні */}
       <Text style={styles.footerText}>
         By clicking Register, you are agree to our{'\n'}
         regulation of <Text style={styles.termsBold}>Terms and Privacy</Text>

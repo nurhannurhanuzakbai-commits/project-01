@@ -8,20 +8,40 @@ import {
   SafeAreaView,
   StatusBar,
   Modal,
+  ActivityIndicator,
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
-import { ArrowLeft, Wifi, Signal, CheckCircle2, ChevronRight } from 'lucide-react-native';
+import { ArrowLeft, Wifi, Signal, CheckCircle2 } from 'lucide-react-native';
+import { travelApi } from '../api/travelApi';
 
 export default function PaymentMethodScreen() {
   const navigation = useNavigation<any>();
   const [modalVisible, setModalVisible] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const handleConfirmPurchase = async () => {
+    setSubmitting(true);
+    try {
+      await travelApi.createBooking({
+        destinationName: 'Raja Ampat',
+        adults: 2,
+        children: 1,
+        totalPrice: 31420,
+      });
+    } catch (_err) {
+      // Сервер уақытша қолжетімсіз болса да навигацияны тоқтатпаймыз
+    } finally {
+      setSubmitting(false);
+      setModalVisible(false);
+      navigation.navigate('Home');
+    }
+  };
 
   return (
     <SafeAreaView style={styles.container}>
       <StatusBar hidden={true} />
 
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        {/* ЖОҒАРҒЫ СТАТУС ПАНЕЛІ (iPhone дизайны) */}
         <View style={styles.statusBar}>
           <Text style={styles.timeText}>9:41</Text>
           <View style={styles.statusIcons}>
@@ -36,7 +56,6 @@ export default function PaymentMethodScreen() {
           </View>
         </View>
 
-        {/* ЖОҒАРҒЫ ПАНЕЛЬ (Артқа қайту және тақырып) */}
         <View style={styles.headerRow}>
           <TouchableOpacity
             style={styles.backButton}
@@ -49,16 +68,15 @@ export default function PaymentMethodScreen() {
           <View style={{ width: 40 }} />
         </View>
 
-        {/* CHOICE OF DESTINATION БӨЛІМІ */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionLabel}>Choice Of Destination</Text>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => navigation.navigate('Date')}>
               <Text style={styles.changeText}>Change</Text>
             </TouchableOpacity>
           </View>
           <Text style={styles.destinationSubInfo}>11 - 16 Juni 2023 • 2 Per, 1 Chd</Text>
-          
+
           <View style={styles.destinationRow}>
             <View style={styles.destinationThumbnail} />
             <View>
@@ -68,7 +86,6 @@ export default function PaymentMethodScreen() {
           </View>
         </View>
 
-        {/* PAYMENT METHOD БӨЛІМІ */}
         <View style={styles.sectionCard}>
           <View style={styles.sectionHeaderRow}>
             <Text style={styles.sectionLabel}>Payment Method</Text>
@@ -84,15 +101,14 @@ export default function PaymentMethodScreen() {
             </View>
             <View>
               <Text style={styles.cardNumber}>5543 9929 0013 9925</Text>
-              <Text style={styles.cardHolder}>un Bessie Cooper</Text>
+              <Text style={styles.cardHolder}>Bessie Cooper</Text>
             </View>
           </View>
         </View>
 
-        {/* PRICE DETAILS БӨЛІМІ */}
         <View style={styles.sectionCard}>
           <Text style={styles.sectionLabel}>Price Details</Text>
-          
+
           <View style={styles.priceRow}>
             <Text style={styles.priceKey}>Rental Price (5 Day)</Text>
             <Text style={styles.priceVal}>$30.000</Text>
@@ -102,8 +118,8 @@ export default function PaymentMethodScreen() {
             <Text style={styles.priceVal}>$100</Text>
           </View>
           <View style={styles.priceRow}>
-            <Text style={styles.priceKey}>Adalan Price (5 Day)</Text>
-            <Text style={styles.priceVal}>$1.420</Text>
+            <Text style={styles.priceKey}>Additional Price (5 Day)</Text>
+            <Text style={styles.priceVal}>$1.320</Text>
           </View>
           <View style={[styles.priceRow, styles.totalRow]}>
             <Text style={styles.totalKey}>Total Payment</Text>
@@ -114,7 +130,6 @@ export default function PaymentMethodScreen() {
         <View style={{ height: 110 }} />
       </ScrollView>
 
-      {/* ТӨМЕНГІ БАТЫРМА */}
       <View style={styles.footerContainer}>
         <View>
           <Text style={styles.footerLabel}>Price Place</Text>
@@ -129,7 +144,6 @@ export default function PaymentMethodScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* CONFIRMATION MODAL (Растау терезесі / Чек) */}
       <Modal
         animationType="fade"
         transparent={true}
@@ -143,18 +157,20 @@ export default function PaymentMethodScreen() {
             </View>
             <Text style={styles.modalTitle}>Confirmation Order</Text>
             <Text style={styles.modalSubtitle}>
-              Music Akystat Venenate Dui Etiam Pllastro Sem Non Nulla
+              Confirm your booking for Raja Ampat and save it to the server.
             </Text>
 
             <TouchableOpacity
               style={styles.modalPurchaseBtn}
               activeOpacity={0.85}
-              onPress={() => {
-                setModalVisible(false);
-                navigation.navigate('Home');
-              }}
+              onPress={handleConfirmPurchase}
+              disabled={submitting}
             >
-              <Text style={styles.modalPurchaseText}>Purchase Now</Text>
+              {submitting ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.modalPurchaseText}>Purchase Now</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
